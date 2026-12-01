@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}About Us · Forensic Nexus{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header text-center py-4 mb-4">
+    <h1 class="page-title d-inline-flex align-items-center gap-2">
+        <svg width="28" height="28" fill="none" stroke="var(--accent)" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 111.085 1.085l-.02.041m-1.106 0a.75.75 0 101.106 0m-1.106 0l.02.022m-.02-.022a.75.75 0 111.085-1.085L12 11.25M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <span>About Forensic Nexus</span>
+    </h1>
+    <p class="page-subtitle text-uppercase font-monospace small mt-1">Version 5.8 // Platform Overview & Specifications</p>
+</div>
+
+<!-- Main Grid -->
+<div class="row g-4">
+    <!-- Platform Overview Section -->
+    <div class="col-lg-8">
+        <div class="card-panel h-100">
+            <div class="card-panel-header">
+                <h3>Our Forensic Mission</h3>
+            </div>
+            <div class="p-4 pt-2">
+                <p class="text-white-50 leading-relaxed mb-3">
+                    Forensic Nexus is a state-of-the-art digital forensics platform engineered to empower investigators, security analysts, and compliance officers with high-fidelity telemetry on file artifacts and suspicious web infrastructure.
+                </p>
+                <p class="text-white-50 leading-relaxed mb-4">
+                    In an era of rising malware sophistication and advanced persistent threats (APTs), static file signature validation is no longer sufficient. Forensic Nexus bridges the gap by providing dynamic heuristic analysis, anomalous entropy checks, metadata parsing, and URL phishing intelligence sweeps within seconds.
+                </p>
+                
+                <h5 class="text-white small mb-3">Core Operational Values</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded border border-white border-opacity-5 h-100" style="background: rgba(255,255,255,0.015);">
+                            <strong class="text-accent small d-block mb-1">Evidence Integrity</strong>
+                            <p class="text-muted small mb-0">We catalog SHA-256 signatures immediately upon upload to guarantee chain of custody tracking and forensic authenticity.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded border border-white border-opacity-5 h-100" style="background: rgba(255,255,255,0.015);">
+                            <strong class="text-success small d-block mb-1">Zero-Trust Analysis</strong>
+                            <p class="text-muted small mb-0">Every byte is scanned and verified using regex heuristics to reveal embedded URLs, suspect email vectors, and malicious domains.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Specs Panel -->
+    <div class="col-lg-4">
+        <div class="card-panel h-100">
+            <div class="card-panel-header">
+                <h3>System Telemetry</h3>
+            </div>
+            <div class="p-4 pt-2">
+                <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+                    <li class="d-flex justify-content-between align-items-center py-2 border-bottom border-white border-opacity-5">
+                        <span class="text-muted small">Analysis Engine</span>
+                        <span class="badge bg-white bg-opacity-10 text-white font-monospace small px-2 py-0.5" style="border-radius: 4px;">HEURISTIC_v5.8</span>
+                    </li>
+                    <li class="d-flex justify-content-between align-items-center py-2 border-bottom border-white border-opacity-5">
+                        <span class="text-muted small">Threat Indexing</span>
+                        <span class="badge bg-white bg-opacity-10 text-white font-monospace small px-2 py-0.5" style="border-radius: 4px;">SHA256 // Entropy</span>
+                    </li>
+                    <li class="d-flex justify-content-between align-items-center py-2 border-bottom border-white border-opacity-5">
+                        <span class="text-muted small">Phishing Module</span>
+                        <span class="badge bg-white bg-opacity-10 text-white font-monospace small px-2 py-0.5" style="border-radius: 4px;">URL_RECON</span>
+                    </li>
+                    <li class="d-flex justify-content-between align-items-center py-2 border-bottom border-white border-opacity-5">
+                        <span class="text-muted small">Database Layer</span>
+                        <span class="badge bg-white bg-opacity-10 text-white font-monospace small px-2 py-0.5" style="border-radius: 4px;">SQLite / PostgreSQL</span>
+                    </li>
+                    <li class="d-flex justify-content-between align-items-center py-2">
+                        <span class="text-muted small">Compliance Model</span>
+                        <span class="badge bg-white bg-opacity-10 text-white font-monospace small px-2 py-0.5" style="border-radius: 4px;">NIST SP 800-88</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Technology capabilities grid -->
+<div class="row g-3 mt-3">
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <div class="stat-label mb-2">INTELLIGENT IOC EXTRACTION</div>
+            <p class="text-white-50 small mb-0">Automatic parsing of suspicious domains, IP indicators of compromise, and email addresses embedded inside standard documents, logs, or payload code.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <div class="stat-label mb-2">ENTROPY THREAT SCORING</div>
+            <p class="text-white-50 small mb-0">Heuristic scoring scales analyzing structural anomalies to detect compressed shells, encrypted packers, or raw payload vectors.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <div class="stat-label mb-2">STAFF SECURITY PRIVILEGES</div>
+            <p class="text-white-50 small mb-0">Secure administrative user logging control dashboards, tracking investigator records and search histories under strict staff clearances.</p>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a href="{% url 'investigation:contact' %}" class="btn btn-primary px-4 py-2.5">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" /></svg>
+        <span>Open Inquiry Ticket</span>
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "custom_admin/admin_base.html" %}
+{% block admin_title %}Reports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Reports</h1>
+    <p class="page-subtitle">Threat analysis reports across all users</p>
+</div>
+
+<div class="card-panel">
+    <div class="px-4 py-3 border-bottom" style="background: rgba(255,255,255,0.01);">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Search File Name</label>
+                <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="File name..." style="border-radius: 8px !important;">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Investigator Username</label>
+                <input type="text" name="username" value="{{ selected_username }}" class="form-control" placeholder="Username..." style="border-radius: 8px !important;">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small text-muted mb-1">Risk Severity</label>
+                <select name="risk" class="form-select">
+                    <option value="">All Severity levels</option>
+                    <option value="HIGH" {% if selected_risk == 'HIGH' %}selected{% endif %}>High Severity</option>
+                    <option value="MEDIUM" {% if selected_risk == 'MEDIUM' %}selected{% endif %}>Medium Severity</option>
+                    <option value="LOW" {% if selected_risk == 'LOW' %}selected{% endif %}>Low Severity</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100 py-2">Filter</button>
+                {% if search_query or selected_username or selected_risk %}
+                <a href="{% url 'investigation:admin_reports' %}" class="btn btn-outline py-2 px-3" title="Clear Filters">Clear</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-clean">
+            <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>User</th>
+                    <th>File</th>
+                    <th>Risk</th>
+                    <th>Score</th>
+                    <th>Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rep in reports %}
+                <tr>
+                    <td class="text-muted">#{{ rep.pk|stringformat:"04d" }}</td>
+                    <td>{% if rep.user %}<a href="{% url 'investigation:admin_user_detail' rep.user.pk %}">{{ rep.user.username }}</a>{% else %}—{% endif %}</td>
+                    <td>{{ rep.file.filename|default:"Unlinked" }}</td>
+                    <td>
+                        <span class="badge-status {% if rep.risk_class == 'HIGH' %}badge-high{% elif rep.risk_class == 'MEDIUM' %}badge-medium{% else %}badge-low{% endif %}">
+                            {{ rep.risk_class }}
+                        </span>
+                    </td>
+                    <td>{{ rep.score }}</td>
+                    <td class="text-muted">{{ rep.created_at|date:"M j, Y g:i A" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'investigation:admin_report_detail' rep.pk %}" class="btn btn-outline btn-sm">View</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="table-empty">No reports generated yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="card-panel-footer d-flex justify-content-center">
+        <ul class="pagination pagination-sm mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&username={{ selected_username }}&risk={{ selected_risk }}">&laquo;</a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&username={{ selected_username }}&risk={{ selected_risk }}">&raquo;</a></li>
+            {% endif %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

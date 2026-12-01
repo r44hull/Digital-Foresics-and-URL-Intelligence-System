@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}{% block admin_title %}Admin{% endblock %} · Forensic Nexus{% endblock %}
+{% block body_class %}admin-theme{% endblock %}
+{% block brand_url %}{% url 'investigation:admin_dashboard' %}{% endblock %}
+{% block brand_name %}Forensic Nexus Admin{% endblock %}
+
+{% block nav_items %}
+{% if request.user.is_authenticated and request.user.is_staff %}
+<li class="nav-item nav-user d-none d-lg-block me-2">
+    Administrator: <strong>{{ user.username }}</strong>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'investigation:admin_dashboard' %}">Overview</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'investigation:admin_users' %}">Users</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'investigation:admin_reports' %}">Reports</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'investigation:admin_search_history' %}">Search logs</a>
+</li>
+<li class="nav-item">
+    <form action="{% url 'logout' %}" method="post" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn-nav-logout">Sign out</button>
+    </form>
+</li>
+{% endif %}
+{% endblock %}

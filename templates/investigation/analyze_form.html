@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Analyze File · Forensic Nexus{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-lg-6 col-md-8">
+        <!-- Auth-card acts as the glassy card form container -->
+        <div class="auth-card">
+            <div class="auth-card-header">
+                <h2 class="d-flex align-items-center justify-content-center gap-2">
+                    <svg width="24" height="24" fill="none" stroke="var(--accent)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span>Analyze File</span>
+                </h2>
+                <p class="page-subtitle">Initiate forensic integrity scan</p>
+            </div>
+            
+            <div class="auth-card-body">
+                <form method="post" enctype="multipart/form-data" id="upload-form">
+                    {% csrf_token %}
+                    
+                    <!-- Hidden Default File Input (Crispy Form Field) -->
+                    <div class="d-none">
+                        {{ form|crispy }}
+                    </div>
+                    
+                    <!-- Premium Custom Frosted Glass Dropzone -->
+                    <div class="custom-file-upload mb-4" id="dropzone">
+                        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                        </svg>
+                        <div>
+                            <h5 class="mb-1 text-white">Choose a file or drag it here</h5>
+                            <p class="text-muted small mb-0">Supported: PDF, JPG, PNG, LOG, TXT, ENV</p>
+                        </div>
+                        <div id="file-name-display" class="font-monospace small text-accent d-none py-1 px-3 mt-2 rounded bg-white bg-opacity-10"></div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <button type="submit" class="btn btn-primary w-100 py-2.5">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+                        <span>Start Analysis</span>
+                    </button>
+                    
+                    <div class="text-center mt-3">
+                        <a href="{% url 'investigation:dashboard' %}" class="btn-link-muted small">
+                            <span>Cancel and return</span>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const dropzone = document.getElementById('dropzone');
+        // Retrieve the auto-generated input element by its crispy tag ID
+        const fileInput = document.getElementById('id_file');
+        const display = document.getElementById('file-name-display');
+
+        if (dropzone && fileInput) {
+            // Click trigger
+            dropzone.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            // Update display label
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files && fileInput.files.length > 0) {
+                    display.textContent = `Selected: ${fileInput.files[0].name} (${(fileInput.files[0].size / 1024).toFixed(1)} KB)`;
+                    display.classList.remove('d-none');
+                } else {
+                    display.textContent = '';
+                    display.classList.add('d-none');
+                }
+            });
+
+            // Drag and drop states
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropzone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropzone.style.borderColor = 'var(--accent)';
+                    dropzone.style.background = 'rgba(0, 122, 255, 0.06)';
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropzone.style.borderColor = 'var(--border-strong)';
+                    dropzone.style.background = 'rgba(255, 255, 255, 0.02)';
+                }, false);
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if (files && files.length > 0) {
+                    fileInput.files = files;
+                    // Trigger change event programmatically
+                    fileInput.dispatchEvent(new Event('change'));
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

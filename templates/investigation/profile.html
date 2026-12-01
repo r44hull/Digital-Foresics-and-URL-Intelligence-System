@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Investigator Profile - Forensic Nexus{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Investigator Profile</h1>
+    <p class="page-subtitle">Manage your account credentials and system settings</p>
+</div>
+
+<div class="row g-4">
+    <!-- Profile Card (Left Column) -->
+    <div class="col-lg-4">
+        <div class="card-panel h-100 d-flex flex-column justify-content-between">
+            <div class="card-panel-body text-center py-5">
+                <div class="profile-avatar-icon d-inline-flex align-items-center justify-content-center bg-white bg-opacity-10 border border-white border-opacity-10 rounded-circle mb-3" style="width: 90px; height: 90px; color: var(--text);">
+                    <svg width="46" height="46" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                    </svg>
+                </div>
+                <h3 class="text-white mb-1">{{ user.username }}</h3>
+                <span class="badge bg-white bg-opacity-10 text-white-50 font-monospace small px-2 py-1 mb-4" style="border-radius: 6px;">
+                    {% if user.is_staff %}ADMINISTRATOR{% else %}INVESTIGATOR{% endif %}
+                </span>
+                
+                <div class="text-start mt-4 border-top border-white border-opacity-10 pt-4">
+                    <div class="mb-3 d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Status</span>
+                        <span class="badge-status badge-active">ACTIVE_SECURE</span>
+                    </div>
+                    <div class="mb-3 d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Date Joined</span>
+                        <span class="text-white-50 font-monospace small">{{ user.date_joined|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Last Login</span>
+                        <span class="text-white-50 font-monospace small">{{ user.last_login|date:"M d, Y"|default:"First Session" }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-panel-footer border-top border-white border-opacity-10 bg-black bg-opacity-20 d-grid gap-2">
+                <a href="{% url 'investigation:password_change' %}" class="btn btn-outline w-100 py-2.5 d-flex align-items-center justify-content-center gap-2">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                    </svg>
+                    <span>Change Account Password</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Form (Right Column) -->
+    <div class="col-lg-8">
+        <div class="card-panel h-100">
+            <div class="card-panel-header border-bottom border-white border-opacity-10">
+                <h3>Account Information</h3>
+            </div>
+            <div class="card-panel-body">
+                {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                    <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-danger{% endif %} alert-dismissible fade show" role="alert" style="border-radius: 12px;">
+                        {{ message }}
+                        <button type="submit" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small text-muted mb-1">First Name</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                            <div class="invalid-feedback d-block">{{ form.first_name.errors|first }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small text-muted mb-1">Last Name</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                            <div class="invalid-feedback d-block">{{ form.last_name.errors|first }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small text-muted mb-1">Email Address</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <div class="invalid-feedback d-block">{{ form.email.errors|first }}</div>
+                        {% endif %}
+                        <div class="form-text mt-1 text-muted">Used for critical threat notifications and security alerts.</div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-3 border-top border-white border-opacity-10 pt-4 mt-4">
+                        <a href="{% url 'investigation:dashboard' %}" class="btn btn-outline px-4 py-2.5">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 py-2.5">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

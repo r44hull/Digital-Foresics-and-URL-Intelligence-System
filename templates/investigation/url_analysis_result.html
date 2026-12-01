@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}URL Scan Result · Forensic Nexus{% endblock %}
+
+{% block body_class %}cyber-theme{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Fira+Code:wght@300;500&display=swap" rel="stylesheet">
+<link href="{% static 'css/cyberpunk.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="scanlines"></div>
+
+<div class="row align-items-end mb-5">
+    <div class="col">
+        <h1 class="fw-bold neon-text-blue mb-1">URL_THREAT_REPORT</h1>
+        <p class="text-uppercase small font-monospace text-muted mt-0 opacity-75">
+            &gt; SCAN_COMPLETE // NODE: {{ analysis.pk|stringformat:"03d" }}
+        </p>
+    </div>
+    <div class="col-auto d-flex gap-2">
+        <a href="{% url 'investigation:url_analyzer' %}" class="btn btn-cyber btn-sm px-4">NEW_SCAN()</a>
+        <a href="{% url 'investigation:dashboard' %}" class="btn btn-cyber-outline btn-sm px-4">DASHBOARD</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="glass-card h-100 p-4 text-center position-relative overflow-hidden">
+            <h6 class="font-monospace small text-muted text-uppercase mb-4">Risk Category</h6>
+
+            <span class="badge px-4 py-2 mb-4
+                {% if analysis.risk_category == 'HIGH' %}badge-cyber-high
+                {% elif analysis.risk_category == 'MEDIUM' %}badge-cyber-medium
+                {% else %}badge-cyber-low{% endif %}" style="font-size: 1rem;">
+                {{ analysis.risk_category }}_THREAT
+            </span>
+
+            <p class="risk-score-lg mb-2
+                {% if analysis.risk_category == 'HIGH' %}neon-text-red
+                {% elif analysis.risk_category == 'MEDIUM' %}text-warning
+                {% else %}neon-text-green{% endif %}">
+                {{ analysis.risk_score }}
+            </p>
+            <p class="text-uppercase font-monospace small text-muted mb-4">Risk Score</p>
+
+            <div class="text-start meta-box p-3" style="background: rgba(2,5,10,0.6); border: 1px solid var(--glass-border);">
+                <p class="font-monospace small text-muted mb-1">TARGET_URL:</p>
+                <p class="font-monospace small text-white mb-0 text-break">{{ analysis.url }}</p>
+            </div>
+
+            <div style="position:absolute; bottom:-40px; right:-40px; width:120px; height:120px; border:2px dashed var(--neon-blue); border-radius:50%; opacity:0.1;"></div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="glass-card h-100">
+            <div class="p-3 border-bottom font-monospace small neon-text-blue" style="border-color: var(--glass-border) !important;">
+                THREAT_ANALYSIS_DETAILS
+            </div>
+            <div class="p-4">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <p class="font-monospace small text-muted mb-1">RISK SCORE</p>
+                        <p class="font-monospace fw-bold mb-0">{{ analysis.risk_score }} / 100</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="font-monospace small text-muted mb-1">RISK CATEGORY</p>
+                        <p class="font-monospace fw-bold mb-0">{{ analysis.risk_category }}</p>
+                    </div>
+                    <div class="col-12">
+                        <p class="font-monospace small text-muted mb-1">SCAN DATE</p>
+                        <p class="font-monospace fw-bold mb-0">{{ analysis.created_at|date:"Y-m-d H:i:s" }}</p>
+                    </div>
+                </div>
+
+                <h6 class="font-monospace small neon-text-blue mb-3">// DETAILED_EXPLANATION</h6>
+                <div class="analysis-log">{{ analysis.analysis_result }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

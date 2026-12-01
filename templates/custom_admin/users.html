@@ -1,0 +1,108 @@
+{% extends "custom_admin/admin_base.html" %}
+{% block admin_title %}Users{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Users</h1>
+    <p class="page-subtitle">Manage registered accounts</p>
+</div>
+
+<div class="card-panel">
+    <div class="px-4 py-3 border-bottom" style="background: rgba(255,255,255,0.01);">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Search User</label>
+                <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Username or email..." style="border-radius: 8px !important;">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small text-muted mb-1">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="blocked" {% if selected_status == 'blocked' %}selected{% endif %}>Blocked</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small text-muted mb-1">Role</label>
+                <select name="role" class="form-select">
+                    <option value="">All Roles</option>
+                    <option value="staff" {% if selected_role == 'staff' %}selected{% endif %}>Staff/Admin</option>
+                    <option value="customer" {% if selected_role == 'customer' %}selected{% endif %}>Customer</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100 py-2">Filter</button>
+                {% if search_query or selected_status or selected_role %}
+                <a href="{% url 'investigation:admin_users' %}" class="btn btn-outline py-2 px-3" title="Clear Filters">Clear</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-clean">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Joined</th>
+                    <th>Last login</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td><a href="{% url 'investigation:admin_user_detail' u.pk %}">{{ u.username }}</a></td>
+                    <td class="text-muted">{{ u.email|default:"—" }}</td>
+                    <td class="text-muted">{{ u.date_joined|date:"M j, Y" }}</td>
+                    <td class="text-muted">{{ u.last_login|date:"M j, Y g:i A"|default:"Never" }}</td>
+                    <td>
+                        {% if u.is_active %}
+                        <span class="badge-status badge-active">Active</span>
+                        {% else %}
+                        <span class="badge-status badge-blocked">Blocked</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u != request.user %}
+                        <div class="d-flex gap-2">
+                            <form action="{% url 'investigation:admin_toggle_block_user' u.pk %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                    {% if u.is_active %}Block{% else %}Unblock{% endif %}
+                                </button>
+                            </form>
+                            <form action="{% url 'investigation:admin_delete_user' u.pk %}" method="post" onsubmit="return confirm('Permanently delete this user?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <span class="text-muted small">Current user</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="table-empty">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="card-panel-footer d-flex justify-content-center">
+        <ul class="pagination pagination-sm mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&status={{ selected_status }}&role={{ selected_role }}">&laquo;</a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&status={{ selected_status }}&role={{ selected_role }}">&raquo;</a></li>
+            {% endif %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

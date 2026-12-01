@@ -1,0 +1,78 @@
+{% extends "custom_admin/admin_base.html" %}
+{% block admin_title %}{{ target_user.username }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'investigation:admin_users' %}" class="back-link">&larr; Back to users</a>
+
+<div class="page-header">
+    <h1 class="page-title">{{ target_user.username }}</h1>
+    <p class="page-subtitle">User profile and activity</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card-panel h-100">
+            <div class="card-panel-header"><h4>Profile</h4></div>
+            <div class="card-panel-body">
+                <ul class="detail-list">
+                    <li><span class="label">ID</span><span class="value">{{ target_user.pk }}</span></li>
+                    <li><span class="label">Email</span><span class="value">{{ target_user.email|default:"—" }}</span></li>
+                    <li>
+                        <span class="label">Status</span>
+                        <span class="value">
+                            {% if target_user.is_active %}
+                            <span class="badge-status badge-active">Active</span>
+                            {% else %}
+                            <span class="badge-status badge-blocked">Blocked</span>
+                            {% endif %}
+                        </span>
+                    </li>
+                    <li><span class="label">Joined</span><span class="value">{{ target_user.date_joined|date:"M j, Y g:i A" }}</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card-panel mb-4">
+            <div class="card-panel-header"><h4>Uploads & activity</h4></div>
+            <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                <table class="table table-clean">
+                    <thead><tr><th>File</th><th>Risk</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for upload in uploads %}
+                        <tr>
+                            <td>{{ upload.filename }} <span class="text-muted">({{ upload.file_type }})</span></td>
+                            <td>{{ upload.risk_category }}</td>
+                            <td class="text-muted">{{ upload.created_at|date:"M j, Y g:i A" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="table-empty">No uploads recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-panel">
+            <div class="card-panel-header"><h4>Search logs</h4></div>
+            <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                <table class="table table-clean">
+                    <thead><tr><th>Query</th><th>Score</th><th>Timestamp</th></tr></thead>
+                    <tbody>
+                        {% for search in searches %}
+                        <tr>
+                            <td>{{ search.query }}</td>
+                            <td>{{ search.risk_score }}</td>
+                            <td class="text-muted">{{ search.created_at|date:"M j, Y g:i A" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="table-empty">No searches recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

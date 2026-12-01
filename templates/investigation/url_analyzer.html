@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Threat Intelligence Scanner · Forensic Nexus{% endblock %}
+
+{% block body_class %}cyber-theme{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Fira+Code:wght@300;500&display=swap" rel="stylesheet">
+<link href="{% static 'css/cyberpunk.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="scanlines"></div>
+
+<div class="row justify-content-center py-5">
+    <div class="col-lg-7 col-md-9">
+        <div class="text-center mb-4">
+            <h1 class="fw-bold neon-text-blue mb-2">
+                <span class="pulse-node d-inline-block">◈</span> THREAT_INTELLIGENCE_SCANNER
+            </h1>
+            <p class="text-uppercase small font-monospace text-muted opacity-75">
+                &gt; FORENSIC_NEXUS_v5 // URL_PHISHING_ANALYSIS_MODULE
+            </p>
+        </div>
+
+        <div class="glass-card shadow border-0 overflow-hidden">
+            <div class="p-4 bg-dark text-center border-bottom" style="border-color: var(--glass-border) !important;">
+                <h3 class="mb-1 neon-text-blue font-monospace">INITIATE_URL_SCAN</h3>
+                <p class="mb-0 text-muted font-monospace small">
+                    PASTE_TARGET_URL // HEURISTIC_THREAT_DETECTION_ACTIVE
+                </p>
+            </div>
+
+            <div class="p-4 p-md-5">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger font-monospace small mb-4">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <label for="{{ form.url.id_for_label }}" class="form-label">&gt;_TARGET_URL</label>
+                        {{ form.url }}
+                        {% if form.url.errors %}
+                        <div class="invalid-feedback d-block">{{ form.url.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text font-monospace small text-muted mt-2">
+                            Supported: HTTP/HTTPS URLs, IP hosts, shortened links
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-cyber w-100 py-3 font-monospace">
+                        EXECUTE_THREAT_SCAN()
+                    </button>
+
+                    <div class="text-center mt-4">
+                        <a href="{% url 'investigation:dashboard' %}" class="btn-cyber-outline btn btn-sm px-4 py-2">
+                            &lt;&lt; RETURN_TO_DASHBOARD
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-footer bg-dark text-center py-2 opacity-75" style="border-top: 1px solid var(--glass-border);">
+                <span class="font-monospace small text-muted">STATUS: AWAITING_URL_INPUT...</span>
+            </div>
+        </div>
+
+        <div class="glass-card mt-4 p-4">
+            <h6 class="neon-text-blue font-monospace small mb-3">// SCAN_HEURISTICS</h6>
+            <ul class="list-unstyled font-monospace small text-muted mb-0">
+                <li class="mb-1">&gt; URL length, phishing keywords, suspicious TLDs</li>
+                <li class="mb-1">&gt; IP-based hosts, URL shorteners, hyphen abuse</li>
+                <li>&gt; HTTPS reduces risk score by 5 points</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

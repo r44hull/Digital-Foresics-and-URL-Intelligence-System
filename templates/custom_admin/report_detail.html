@@ -1,0 +1,47 @@
+{% extends "custom_admin/admin_base.html" %}
+{% block admin_title %}Report #{{ report.pk|stringformat:"04d" }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'investigation:admin_reports' %}" class="back-link">&larr; Back to reports</a>
+
+<div class="page-header">
+    <h1 class="page-title">Report #{{ report.pk|stringformat:"04d" }}</h1>
+    <p class="page-subtitle">Generated {{ report.created_at|date:"M j, Y g:i A" }}</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card-panel h-100">
+            <div class="card-panel-header"><h4>Report details</h4></div>
+            <div class="card-panel-body">
+                <ul class="detail-list">
+                    <li>
+                        <span class="label">User</span>
+                        <span class="value">{% if report.user %}<a href="{% url 'investigation:admin_user_detail' report.user.pk %}">{{ report.user.username }}</a>{% else %}—{% endif %}</span>
+                    </li>
+                    <li><span class="label">File</span><span class="value">{{ report.file.filename|default:"Not found" }}</span></li>
+                    <li>
+                        <span class="label">Risk class</span>
+                        <span class="value">
+                            <span class="badge-status {% if report.risk_class == 'HIGH' %}badge-high{% elif report.risk_class == 'MEDIUM' %}badge-medium{% else %}badge-low{% endif %}">
+                                {{ report.risk_class }}
+                            </span>
+                        </span>
+                    </li>
+                    <li><span class="label">Risk score</span><span class="value">{{ report.score }} / 100</span></li>
+                    <li><span class="label">Generated</span><span class="value">{{ report.created_at|date:"M j, Y g:i:s A" }}</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card-panel h-100">
+            <div class="card-panel-header"><h4>Detailed analysis</h4></div>
+            <div class="card-panel-body">
+                <div class="code-block">{{ report.detailed_result }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

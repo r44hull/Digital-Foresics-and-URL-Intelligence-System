@@ -1,0 +1,213 @@
+/* FORENSIC_NEXUS_v5 — Threat Intelligence Scanner Cyber-Glass Theme */
+
+.cyber-theme {
+    --neon-blue: #0a84ff;
+    --neon-green: #30d158;
+    --neon-red: #ff453a;
+    --glass-bg: rgba(13, 20, 35, 0.45);
+    --glass-border: rgba(10, 132, 255, 0.15);
+    --glass-border-hover: rgba(10, 132, 255, 0.35);
+    background-color: #070a13 !important;
+    color: #f8fafc !important;
+}
+
+.cyber-theme canvas#matrix-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -100;
+    opacity: 0.28;
+    pointer-events: none;
+    mix-blend-mode: screen;
+}
+
+.cyber-theme .scanlines {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.05) 50%);
+    background-size: 100% 4px;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0.15;
+}
+
+.cyber-theme .glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.35);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.cyber-theme .glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(10, 132, 255, 0) 0%, rgba(10, 132, 255, 0.25) 50%, rgba(10, 132, 255, 0) 100%);
+    pointer-events: none;
+}
+
+.cyber-theme .glass-card:hover {
+    border-color: var(--glass-border-hover);
+    box-shadow: 0 15px 45px 0 rgba(10, 132, 255, 0.12), 0 10px 30px 0 rgba(0, 0, 0, 0.4);
+    transform: translateY(-2px);
+}
+
+.cyber-theme .neon-text-blue {
+    color: var(--neon-blue);
+    text-shadow: 0 0 15px rgba(10, 132, 255, 0.4);
+}
+
+.cyber-theme .neon-text-green {
+    color: var(--neon-green);
+    text-shadow: 0 0 15px rgba(48, 209, 88, 0.4);
+}
+
+.cyber-theme .neon-text-red {
+    color: var(--neon-red);
+    text-shadow: 0 0 15px rgba(255, 69, 58, 0.4);
+}
+
+.cyber-theme h1,
+.cyber-theme h2,
+.cyber-theme h3,
+.cyber-theme .btn-cyber,
+.cyber-theme .font-monospace {
+    font-family: var(--font);
+}
+
+.cyber-theme label,
+.cyber-theme .form-label {
+    color: var(--text) !important;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.cyber-theme .form-control {
+    background-color: rgba(255, 255, 255, 0.04) !important;
+    color: #fff !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: var(--radius) !important;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.9rem;
+}
+
+.cyber-theme .form-control:focus {
+    border-color: var(--neon-blue) !important;
+    box-shadow: 0 0 0 4px var(--accent-soft) !important;
+}
+
+.cyber-theme .btn-cyber {
+    background: var(--neon-blue);
+    border: 1px solid var(--neon-blue);
+    color: #fff;
+    border-radius: var(--radius);
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 15px rgba(10, 132, 255, 0.3);
+}
+
+.cyber-theme .btn-cyber:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(10, 132, 255, 0.45);
+}
+
+.cyber-theme .btn-cyber-outline {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    color: #fff;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.cyber-theme .btn-cyber-outline:hover {
+    border-color: var(--neon-blue);
+    background: rgba(10, 132, 255, 0.1);
+    transform: translateY(-1px);
+}
+
+.cyber-theme .badge-cyber-high {
+    border: 1px solid var(--neon-red);
+    color: var(--neon-red);
+    background: var(--danger-soft);
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.cyber-theme .badge-cyber-medium {
+    border: 1px solid #ff9f0a;
+    color: #ff9f0a;
+    background: var(--warning-soft);
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.cyber-theme .badge-cyber-low {
+    border: 1px solid var(--neon-green);
+    color: var(--neon-green);
+    background: var(--success-soft);
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.cyber-theme .analysis-log {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--glass-border);
+    border-left: 4px solid var(--neon-blue);
+    padding: 1.25rem;
+    border-radius: var(--radius);
+    font-family: 'Fira Code', monospace;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    line-height: 1.7;
+    color: #e2e8f0;
+}
+
+.cyber-theme .risk-score-lg {
+    font-size: 4.5rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+}
+
+.cyber-theme .pulse-node {
+    animation: cyber-pulse 4s infinite ease-in-out;
+}
+
+@keyframes cyber-pulse {
+    0% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.08); opacity: 1; color: #5856d6; }
+    100% { transform: scale(1); opacity: 0.8; }
+}
+
+.cyber-theme .text-muted {
+    color: var(--text-muted) !important;
+}
+
+.cyber-theme a:not(.nav-link):not(.navbar-brand):not(.btn-cyber):not(.btn-cyber-outline) {
+    color: var(--neon-blue);
+}
+
+.cyber-theme .invalid-feedback {
+    color: var(--neon-red) !important;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.75rem;
+}

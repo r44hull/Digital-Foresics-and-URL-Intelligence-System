@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · Forensic Nexus{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 py-3">
+    <div>
+        <h1 class="page-title d-flex align-items-center gap-2">
+            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"/></svg>
+            <span>Forensic Console</span>
+        </h1>
+        <p class="page-subtitle">{{ total_files|default:"0" }} file analysis reports on record</p>
+    </div>
+    <a href="{% url 'investigation:analyze' %}" class="btn btn-primary px-4 py-2.5">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+        <span>New Analysis</span>
+    </a>
+</div>
+
+<!-- Stats Grid -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label">File Scans</div>
+            <p class="stat-value text-accent">{{ total_files|default:"0" }}</p>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label">URL Scans</div>
+            <p class="stat-value" style="color: #5856d6; text-shadow: 0 0 15px rgba(88, 86, 214, 0.16);">{{ url_scans_count|default:"0" }}</p>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label">High Risk</div>
+            <p class="stat-value text-danger">{{ high_risk_count|default:"0" }}</p>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label">System Status</div>
+            <p class="stat-value text-success d-flex align-items-center gap-2" style="font-size: 1.35rem; font-weight: 600; min-height: 48px;">
+                <span class="d-inline-block rounded-circle bg-success" style="width: 10px; height: 10px; box-shadow: 0 0 10px var(--success); animation: pulse 2s infinite;"></span>
+                <span>Active</span>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Analysis Reports Table Panel -->
+<div class="card-panel">
+    <div class="card-panel-header d-flex justify-content-between align-items-center">
+        <h3>Forensic Records</h3>
+        <span class="badge bg-white bg-opacity-10 text-white-50 font-monospace small px-2 py-1" style="border-radius: 6px;">SECURE_DB</span>
+    </div>
+    
+    <div class="px-4 py-3 border-bottom" style="background: rgba(255,255,255,0.01);">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Search File Name</label>
+                <div class="input-group">
+                    <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search filename..." style="border-radius: 8px !important;">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small text-muted mb-1">Risk Severity</label>
+                <select name="risk" class="form-select">
+                    <option value="">All Severity levels</option>
+                    <option value="HIGH" {% if selected_risk == 'HIGH' %}selected{% endif %}>High Severity</option>
+                    <option value="MEDIUM" {% if selected_risk == 'MEDIUM' %}selected{% endif %}>Medium Severity</option>
+                    <option value="LOW" {% if selected_risk == 'LOW' %}selected{% endif %}>Low Severity</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small text-muted mb-1">File Format</label>
+                <select name="ext" class="form-select">
+                    <option value="">All Formats</option>
+                    {% for ext in file_types %}
+                    <option value="{{ ext }}" {% if selected_ext == ext %}selected{% endif %}>{{ ext|upper }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100 py-2">Filter</button>
+                {% if search_query or selected_risk or selected_ext %}
+                <a href="{% url 'investigation:dashboard' %}" class="btn btn-outline py-2 px-3" title="Clear Filters">Clear</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-clean align-middle">
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Extension</th>
+                    <th>Risk Category</th>
+                    <th>Threat Score</th>
+                    <th>Analysis Date</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in results %}
+                <tr>
+                    <td class="fw-semibold text-white">
+                        <div class="d-flex align-items-center gap-2">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="opacity-50"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                            <span>{{ result.filename }}</span>
+                        </div>
+                    </td>
+                    <td class="text-white-50 font-monospace text-uppercase small">{{ result.file_type|slice:"1:"|default:"UNKNOWN" }}</td>
+                    <td>
+                        <span class="badge-status {% if result.risk_category == 'HIGH' %}badge-high{% elif result.risk_category == 'MEDIUM' %}badge-medium{% else %}badge-low{% endif %}">
+                            {{ result.risk_category }}
+                        </span>
+                    </td>
+                    <td class="{% if result.risk_category == 'HIGH' %}text-danger{% elif result.risk_category == 'MEDIUM' %}text-warning{% else %}text-success{% endif %} fw-semibold">
+                        {{ result.risk_score }}%
+                    </td>
+                    <td class="text-white-50 small">{{ result.created_at|date:"M j, Y g:i A" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'investigation:result_detail' result.pk %}" class="btn btn-outline btn-sm px-3">
+                            <span>View Report</span>
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="table-empty py-5">
+                        <div class="d-flex flex-column align-items-center gap-3">
+                            <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" class="text-muted opacity-50"><path d="M9 13h6m-3-3v6m-9 1V4a2 2 0 012-2h6l2 2h6a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                            <div>
+                                <h5 class="mb-1 text-white">No forensic records found</h5>
+                                <p class="text-muted small mb-0">Upload and analyze a file to populate this console.</p>
+                            </div>
+                            <a href="{% url 'investigation:analyze' %}" class="btn btn-primary btn-sm px-4 mt-2">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                                <span>Analyze File Now</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Forensic Methodology & Operational Reference -->
+<div class="row g-3 mt-4">
+    <div class="col-md-6">
+        <div class="card-panel h-100">
+            <div class="card-panel-header">
+                <h3>Forensic Investigation Protocol</h3>
+            </div>
+            <div class="p-4 pt-2">
+                <p class="text-white-50 small mb-3">
+                    Every file processed through the Forensic Nexus console undergoes a strict three-phase automated validation procedure to maintain digital evidence chain integrity and extract malicious indicators.
+                </p>
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="bg-primary bg-opacity-10 text-primary p-2.5 rounded-circle border border-primary border-opacity-20 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; flex-shrink: 0;">
+                            <span class="fw-bold font-monospace">01</span>
+                        </div>
+                        <div>
+                            <h5 class="text-white small mb-1">Integrity Validation & Hashing</h5>
+                            <p class="text-muted small mb-0">
+                                Checks are executed to catalog the target binary. SHA-256 hashes are derived and cross-referenced with known malicious signature profiles.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="bg-primary bg-opacity-10 text-primary p-2.5 rounded-circle border border-primary border-opacity-20 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; flex-shrink: 0;">
+                            <span class="fw-bold font-monospace">02</span>
+                        </div>
+                        <div>
+                            <h5 class="text-white small mb-1">Indicator Extraction (IoC)</h5>
+                            <p class="text-muted small mb-0">
+                                Dynamic regex sweeps locate built-in URLs, suspicious IP domains, and plain-text emails embedded in document variables or binary metadata.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="bg-primary bg-opacity-10 text-primary p-2.5 rounded-circle border border-primary border-opacity-20 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; flex-shrink: 0;">
+                            <span class="fw-bold font-monospace">03</span>
+                        </div>
+                        <div>
+                            <h5 class="text-white small mb-1">Risk Severity Scoring</h5>
+                            <p class="text-muted small mb-0">
+                                An automated score is calculated based on anomalous entropy, presence of system executables, and blacklisted network domains.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card-panel h-100">
+            <div class="card-panel-header">
+                <h3>Risk Severity Matrix</h3>
+            </div>
+            <div class="p-4 pt-2">
+                <p class="text-white-50 small mb-4">
+                    Reference table for evaluating threat classifications and recommended investigator mitigation tasks.
+                </p>
+                <div class="d-flex flex-column gap-3">
+                    <div class="p-3 rounded border border-white border-opacity-5" style="background: rgba(255,255,255,0.015);">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-20 font-monospace small px-2 py-0.5" style="border-radius: 4px;">HIGH RISK</span>
+                            <span class="text-white-50 small">Score: 70 - 100</span>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            Severe payload signatures or known malware vectors detected. **Action:** Quarantine host immediately, escalate to incident response team.
+                        </p>
+                    </div>
+                    <div class="p-3 rounded border border-white border-opacity-5" style="background: rgba(255,255,255,0.015);">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-20 font-monospace small px-2 py-0.5" style="border-radius: 4px;">MEDIUM RISK</span>
+                            <span class="text-white-50 small">Score: 30 - 69</span>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            Suspicious external URLs, hidden scripts, or unusual macro structures found. **Action:** Investigate inside sandboxed virtual machines.
+                        </p>
+                    </div>
+                    <div class="p-3 rounded border border-white border-opacity-5" style="background: rgba(255,255,255,0.015);">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20 font-monospace small px-2 py-0.5" style="border-radius: 4px;">LOW RISK</span>
+                            <span class="text-white-50 small">Score: 0 - 29</span>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            Standard benign files with typical formatting structure and clean signatures. **Action:** Standard release approval granted.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes pulse {
+        0% { transform: scale(0.9); opacity: 0.7; box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.4); }
+        70% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 0 8px rgba(52, 199, 89, 0); }
+        100% { transform: scale(0.9); opacity: 0.7; box-shadow: 0 0 0 0 rgba(52, 199, 89, 0); }
+    }
+</style>
+{% endblock %}
